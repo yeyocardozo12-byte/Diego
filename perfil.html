@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calificar Tutores - Tutor Digital</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="Logo">
+    <h1>Calificar a un Tutor</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <form id="califForm">
+        <div class="form-group">
+          <label for="tutor">Nombre del tutor</label>
+          <input type="text" id="tutor" placeholder="Ej: Diego Cardozo" required>
+        </div>
+        <div class="form-group">
+          <label>Calificación (1 a 5 estrellas)</label>
+          <div class="stars" id="starRating">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+        <button type="submit" class="btn">Enviar Calificación</button>
+        <a href="dashboard.html" class="btn btn-outline">Volver</a>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let calificacion = 0;
+    document.querySelectorAll('.star').forEach(star => {
+      star.addEventListener('click', () => {
+        calificacion = parseInt(star.getAttribute('data-value'));
+        document.querySelectorAll('.star').forEach(s => {
+          s.classList.toggle('filled', parseInt(s.getAttribute('data-value')) <= calificacion);
+        });
+      });
+    });
+
+    document.getElementById('califForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!calificacion) {
+        alert('Selecciona una calificación.');
+        return;
+      }
+      const tutor = document.getElementById('tutor').value.trim();
+      const calif = { tutor, calificacion, fecha: new Date().toISOString() };
+      const califs = JSON.parse(localStorage.getItem('calificaciones') || '[]');
+      califs.push(calif);
+      localStorage.setItem('calificaciones', JSON.stringify(califs));
+      alert('¡Gracias por tu calificación!');
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

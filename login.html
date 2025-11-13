@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registro - Tutor Digital</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Registro de Usuario</h2>
+    <form id="registroForm">
+      <input type="text" id="nombre" placeholder="Nombre completo" required><br><br>
+      <select id="curso" required>
+        <option value="">Selecciona tu curso</option>
+        <option value="1ro">1ro de Secundaria</option>
+        <option value="2do">2do de Secundaria</option>
+        <option value="3ro">3ro de Secundaria</option>
+        <option value="4to">4to de Secundaria</option>
+        <option value="5to">5to de Secundaria</option>
+        <option value="6to">6to de Secundaria</option>
+        <option value="docente">Docente</option>
+      </select><br><br>
+
+      <label><input type="radio" name="rol" value="tutor" required> Soy Tutor (ayudo en materias)</label><br>
+      <label><input type="radio" name="rol" value="tutoreado"> Busco Tutoría</label><br><br>
+
+      <div id="materiasDiv" style="display:none;">
+        <p><strong>Selecciona las materias en las que puedes ayudar:</strong></p>
+        <div id="listaMaterias"></div>
+      </div>
+
+      <button type="submit" class="btn btn-verde">Continuar</button>
+    </form>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    document.querySelectorAll('input[name="rol"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById('materiasDiv').style.display = 
+          radio.value === 'tutor' ? 'block' : 'none';
+      });
+    });
+
+    // Cargar materias
+    const contenedor = document.getElementById('listaMaterias');
+    MATERIAS_DOCENTES.forEach(m => {
+      const label = document.createElement('label');
+      label.innerHTML = `<input type="checkbox" name="materias" value="${m.id}"> ${m.nombre}<br>`;
+      contenedor.appendChild(label);
+    });
+
+    document.getElementById('registroForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value;
+      const curso = document.getElementById('curso').value;
+      const rol = document.querySelector('input[name="rol"]:checked').value;
+      const materias = rol === 'tutor' 
+        ? Array.from(document.querySelectorAll('input[name="materias"]:checked')).map(c => c.value)
+        : [];
+
+      localStorage.setItem('usuario', JSON.stringify({ nombre, curso, rol, materias }));
+      alert('¡Registro completado! Bienvenido, ' + nombre);
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat - Tutor Digital</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="Logo">
+    <h1>Chat con Compañeros</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div id="chatBox" style="height:300px; overflow-y:auto; border:1px solid #eee; padding:1rem; margin-bottom:1rem; background:#fff;"></div>
+      <div class="form-group">
+        <input type="text" id="mensaje" placeholder="Escribe tu mensaje..." maxlength="200">
+        <button id="enviar" class="btn" style="margin-top:0.5rem;">Enviar</button>
+      </div>
+      <a href="dashboard.html" class="btn btn-outline">Volver al Panel</a>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const input = document.getElementById('mensaje');
+    const enviar = document.getElementById('enviar');
+
+    function cargarMensajes() {
+      const msgs = JSON.parse(localStorage.getItem('chat_mensajes') || '[]');
+      chatBox.innerHTML = msgs.map(m => 
+        `<p><strong>${m.usuario}:</strong> ${m.texto} <small>(${new Date(m.fecha).toLocaleString()})</small></p>`
+      ).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    enviar.addEventListener('click', () => {
+      const texto = input.value.trim();
+      if (!texto) return;
+      
+      const msgs = JSON.parse(localStorage.getItem('chat_mensajes') || '[]');
+      msgs.push({
+        usuario: getCurrentUser().nombre,
+        texto,
+        fecha: new Date().toISOString()
+      });
+      localStorage.setItem('chat_mensajes', JSON.stringify(msgs));
+      input.value = '';
+      cargarMensajes();
+    });
+
+    input.addEventListener('keypress', e => {
+      if (e.key === 'Enter') {
+        enviar.click();
+      }
+    });
+
+    cargarMensajes();
+  </script>
+</body>
+</html>

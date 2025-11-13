@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registro - Tutor Digital</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="Logo">
+    <h1>Registro de Usuario</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <form id="registroForm">
+        <div class="form-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" required>
+        </div>
+        <div class="form-group">
+          <label for="curso">Curso o rol</label>
+          <select id="curso" required>
+            <option value="">-- Selecciona --</option>
+            <option value="1ro">1ro de Secundaria</option>
+            <option value="2do">2do de Secundaria</option>
+            <option value="3ro">3ro de Secundaria</option>
+            <option value="4to">4to de Secundaria</option>
+            <option value="5to">5to de Secundaria</option>
+            <option value="6to">6to de Secundaria</option>
+            <option value="docente">Docente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rol en la plataforma</label><br>
+          <label><input type="radio" name="rol" value="tutor" required> Soy TUTOR (ayudo en materias)</label><br>
+          <label><input type="radio" name="rol" value="tutoreado"> Busco TUTORÍA</label>
+        </div>
+        <div id="materiasDiv" style="display:none;">
+          <label><strong>Materias en las que puedes ayudar (selecciona todas las que apliquen):</strong></label>
+          <div id="listaMaterias"></div>
+        </div>
+        <button type="submit" class="btn">Registrar y Entrar</button>
+        <a href="index.html" class="btn btn-outline">Volver</a>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    document.querySelectorAll('input[name="rol"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById('materiasDiv').style.display = radio.value === 'tutor' ? 'block' : 'none';
+      });
+    });
+
+    const contenedor = document.getElementById('listaMaterias');
+    MATERIAS_DATA.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'materia-item';
+      div.innerHTML = `<input type="checkbox" name="materias" value="${m.id}"> ${m.icono} ${m.nombre}`;
+      contenedor.appendChild(div);
+    });
+
+    document.getElementById('registroForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value.trim();
+      const curso = document.getElementById('curso').value;
+      const rol = document.querySelector('input[name="rol"]:checked').value;
+      const materias = rol === 'tutor' 
+        ? Array.from(document.querySelectorAll('input[name="materias"]:checked')).map(c => c.value)
+        : [];
+      
+      if (rol === 'tutor' && materias.length === 0) {
+        alert('Selecciona al menos una materia como tutor.');
+        return;
+      }
+
+      const usuario = { nombre, curso, rol, materias, puntos: 0 };
+      localStorage.setItem('usuario', JSON.stringify(usuario));
+      localStorage.setItem('sesiones', JSON.stringify([]));
+      localStorage.setItem('calificaciones', JSON.stringify([]));
+      alert(`¡Bienvenido, ${nombre}!`);
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

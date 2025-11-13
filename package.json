@@ -1,0 +1,12 @@
+{
+  "name": "tutor-digital-dh",
+  "version": "1.0.0",
+  "description": "Plataforma de tutorías entre compañeros - U.E. Doroteo Hernández",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

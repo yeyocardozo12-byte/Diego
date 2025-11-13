@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel Principal - Tutor Digital</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="Logo">
+    <h1 id="saludo">Cargando...</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Mis Acciones</h2>
+      <div style="text-align: center;">
+        <a href="agenda.html" class="btn">📅 Programar Tutoría</a>
+        <a href="recursos.html" class="btn">📥 Recursos y PDFs</a>
+        <a href="perfil.html" class="btn">⭐ Calificar Tutores</a>
+        <a href="chat.html" class="btn">💬 Chat con Compañeros</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Materias Disponibles</h2>
+      <div class="grid" id="gridMaterias"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'register.html';
+    } else {
+      document.getElementById('saludo').textContent = `¡Hola, ${user.nombre}! (${user.rol === 'tutor' ? 'Tutor' : 'Tutoreado'})`;
+    }
+
+    const grid = document.getElementById('gridMaterias');
+    MATERIAS_DATA.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'materia-card';
+      card.innerHTML = `
+        <div>${m.icono}</div>
+        <h4>${m.nombre}</h4>
+        <p><small>Doc.: ${m.docentes.join(', ')}</small></p>
+        <a href="${m.enlace}" target="_blank" class="btn btn-outline" style="padding:6px;font-size:0.9rem;">Jugar/Aprender</a>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
